@@ -1,0 +1,53 @@
+name: Build
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Use latest stable Xcode
+        uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
+
+      - name: Unit tests (streaks, schedules, free tier, export)
+        run: swift test
+
+      - name: Build for iPhone (unsigned)
+        run: |
+          xcodebuild -project Streakly.xcodeproj -target Streakly \
+            -sdk iphoneos -configuration Release \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build
+
+      - name: Package unsigned .ipa
+        run: |
+          mkdir -p Payload
+          cp -R build/Release-iphoneos/Streakly.app Payload/
+          zip -qr Streakly-unsigned.ipa Payload
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Streakly-unsigned-ipa
+          path: Streakly-unsigned.ipa
+
+      # Keeps one always-current download on the repo's Releases page for Sideloadly.
+      - name: Update "latest" release
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete latest --yes --cleanup-tag || true
+          gh release create latest Streakly-unsigned.ipa \
+            --target "$GITHUB_SHA" \
+            --title "Streakly (latest build)" \
+            --notes "Unsigned build of ${GITHUB_SHA::7}. Install with Sideloadly; see the README." \
+            --prerelease

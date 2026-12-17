@@ -1,0 +1,33 @@
+{
+  "identifier" : "9C3F2A11-5B7E-4C1D-9E2A-5A7B3C9D0E01",
+  "nonRenewingSubscriptions" : [
+
+  ],
+  "products" : [
+    {
+      "displayPrice" : "4.99",
+      "familyShareable" : true,
+      "internalID" : "6740000001",
+      "localizations" : [
+        {
+          "description" : "Unlimited habits, full history, every color and CSV export.",
+          "displayName" : "Streakly Pro",
+          "locale" : "en_US"
+        }
+      ],
+      "productID" : "com.example.streakly.pro",
+      "referenceName" : "Streakly Pro",
+      "type" : "NonConsumable"
+    }
+  ],
+  "settings" : {
+    "_failTransactionsEnabled" : false
+  },
+  "subscriptionGroups" : [
+
+  ],
+  "version" : {
+    "major" : 3,
+    "minor" : 0
+  }
+}
