@@ -20,6 +20,7 @@
   .habit .grow { flex:1; min-width:0 } .habit b { display:block } .ringbtn { width:52px; height:52px; position:relative; flex:none; cursor:pointer }
   .ringbtn svg { width:100%; height:100%; transform:rotate(-90deg) } .ringbtn span { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:22px }
   .heat { display:grid; grid-auto-flow:column; grid-template-rows:repeat(7,auto); grid-auto-columns:1fr; gap:3px } .heat i { aspect-ratio:1; border-radius:3px; background:var(--line) }
+  .badges { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; text-align:center; font-size:12px; font-weight:700 } .badges div { opacity:.4; padding:6px 0; border-radius:10px; background:var(--line) } .badges div.on { opacity:1 } .badges span { display:block; font-size:24px }
   .emojis { display:flex; flex-wrap:wrap; gap:6px; padding:12px; background:var(--card) } .emojis span { font-size:24px; width:40px; height:40px; display:flex; align-items:center; justify-content:center; border-radius:50%; cursor:pointer }
   .emojis span.on { background:var(--line) } .colors { display:flex; flex-wrap:wrap; gap:8px; padding:12px; background:var(--card) } .colors i { width:30px; height:30px; border-radius:50%; cursor:pointer; border:3px solid transparent } .colors i.on { border-color:var(--text) }
   .wd { display:flex; gap:6px; padding:10px 12px; background:var(--card) } .wd span { flex:1; text-align:center; padding:8px 0; border-radius:8px; background:var(--line); cursor:pointer; font-size:14px } .wd span.on { background:var(--acc); color:#fff }
@@ -31,5 +32,6 @@
 <main id="app"></main>
 <script src="kit.js"></script>
 <script src="app.js"></script>
+<script src="/nav.js" data-mode="push" defer></script>
 </body>
 </html>

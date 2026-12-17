@@ -18,7 +18,15 @@ function summary(s) {
   const d = s.d.slice().sort().join(); if (d === "2,3,4,5,6") return "Weekdays"; if (d === "1,7") return "Weekends"; if (s.d.length === 7) return "Every day";
   return s.d.slice().sort().map((x) => WD[x - 1]).join(", ");
 }
-function tapHabit(h, key) { const c = count(h, key), v = c >= h.target ? 0 : c + 1; if (v) h.log[key] = v; else delete h.log[key]; save(); K.buzz(v >= h.target ? [15, 30, 15] : 8); }
+const MILESTONES = [3, 7, 14, 30, 50, 100, 200, 365];
+function tapHabit(h, key) {
+  const c = count(h, key), v = c >= h.target ? 0 : c + 1; if (v) h.log[key] = v; else delete h.log[key]; save(); K.buzz(v >= h.target ? [15, 30, 15] : 8);
+  if (v >= h.target && key === today()) { const s = streak(h); if (MILESTONES.includes(s)) { setTimeout(() => { confetti(); K.toast(`${h.emoji} ${s}-${h.sched.t === "week" ? "week" : "day"} streak! Milestone unlocked 🏅`); }, 250); } }
+}
+function badges(h) {
+  const b = best(h);
+  return `<div class="badges">${MILESTONES.map((m) => `<div class="${b >= m ? "on" : ""}"><span>${b >= m ? "🏅" : "🔒"}</span>${m}${h.sched.t === "week" ? "w" : "d"}</div>`).join("")}</div>`;
+}
 function firstDay(h) { const ks = Object.keys(h.log).sort(); return ks[0] && ks[0] < h.created ? ks[0] : h.created; }
 function periods(h) {
   const t = today(), start = [firstDay(h), K.iso(K.addDays(new Date(), -3 * 366))].sort()[1], days = [];
@@ -97,6 +105,7 @@ function habitDetail() {
     <div class="grid2" style="margin-top:14px"><div class="card"><div class="small">Current streak</div><b style="font-size:22px">🔥 ${unit(h, streak(h))}</b></div><div class="card"><div class="small">Best streak</div><b style="font-size:22px">🏆 ${unit(h, best(h))}</b></div>
       <div class="card"><div class="small">Last 30 days</div><b style="font-size:22px">${Math.round(rate(h) * 100)}%</b></div><div class="card"><div class="small">Total check-ins</div><b style="font-size:22px">${total(h)}</b></div></div>
     <div class="sec">History</div><div class="card">${heatmap(h)}</div>
+    <div class="sec">Milestones</div><div class="card">${badges(h)}</div>
     <button class="gray wide" onclick="const x=habits.find(x=>x.id==='${h.id}');x.archived=!x.archived;save();detail=null;render()">${h.archived ? "Unarchive" : "Archive"}</button>
     <button class="danger wide" onclick="if(confirm('Delete this habit and its history?')){habits=habits.filter(x=>x.id!=='${h.id}');save();detail=null;render()}">Delete habit</button>`;
 }
@@ -111,8 +120,22 @@ function progress() {
 function settings() {
   $.innerHTML = `<header class="top"><h1>Settings</h1></header>
     <div class="list"><div class="item" onclick="exportCSV()">📤<div class="grow">Export check-ins (CSV)</div>›</div>
+      <div class="item" onclick="backup()">💾<div class="grow">Back up habits (file)</div>›</div>
+      <div class="item" onclick="document.getElementById('restoreFile').click()">📥<div class="grow">Restore from a backup</div>›</div>
       <div class="item" onclick="if(confirm('Delete all habits on this device?')){habits=null;K.set('habits',null);render()}" style="color:var(--red)">🗑️<div class="grow">Reset everything</div></div></div>
-    <p class="small">Web version of Streakly. Your habits are stored in this browser on this device. All colours and unlimited habits are unlocked here. Reminders are only available in the iPhone app.</p>`;
+    <input type="file" id="restoreFile" accept=".json,application/json" style="display:none" onchange="restore(this.files[0])">
+    <p class="small">Backups let you move your habits to another browser or device. Web version of Streakly. Your habits are stored in this browser on this device. All colours and unlimited habits are unlocked here. Reminders are only available in the iPhone app.</p>`;
+}
+function backup() { K.download(`streakly-backup-${today()}.json`, JSON.stringify({ app: "streakly", version: 1, saved: new Date().toISOString(), habits }, null, 1), "application/json"); K.toast("Backup saved"); }
+async function restore(file) {
+  if (!file) return;
+  try {
+    const d = JSON.parse(await file.text());
+    const list = Array.isArray(d) ? d : d.habits;
+    if (!Array.isArray(list) || !list.every((h) => h && h.id && h.name && h.sched && h.log)) throw new Error("bad");
+    if (!confirm(`Replace your habits with the ${list.length} in this backup?`)) return;
+    habits = list; save(); K.toast("Habits restored"); render();
+  } catch { K.toast("That file isn't a Streakly backup"); }
 }
 function exportCSV() { const rows = [["Habit", "Date", "Count", "Target", "Done"]]; habits.forEach((h) => Object.keys(h.log).sort().forEach((k) => rows.push([h.name, k, h.log[k], h.target, h.log[k] >= h.target]))); K.download("streakly.csv", K.csv(rows)); }
 function edit(id) {
